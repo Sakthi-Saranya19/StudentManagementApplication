@@ -1,0 +1,44 @@
+apiVersion : apps/v1
+kind : Deployment
+metadata :
+  name : app-deployment
+spec :
+  replicas : 2
+  selector : 
+   matchLabels : 
+    app : crudapp
+  template:
+    metadata:
+      labels:
+        app : crudapp
+    spec:
+      containers:
+         - name : crudapp-container
+           image : crudapp_image
+           imagePullPolicy : Never
+           ports:
+             - containerPort : 8080
+           env :
+             - name : SPRING_DATASOURCE_URL
+               value : "jdbc:sqlserver://mssql-service:1433;databaseName=ecommercedb;encrypt=false"  
+             - name : SPRING_DATASOURCE_USERNAME
+               value : "comuser"
+             - name : SPRING_DATASOURCE_PASSWORD 
+               value :  "user@123" 		
+             - name : SPRING_JPA_HIBERNATE_DDL_AUTO
+               value : "none"
+             - name : SPRING_JPA_SHOW_SQL
+               value : "true"		   
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crudapp-service
+spec:
+  selector:
+       app: crudapp
+  ports:
+     - protocol: TCP
+       port: 8080
+       targetPort: 8080
+  type: NodePort
